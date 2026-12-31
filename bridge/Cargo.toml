@@ -1,0 +1,21 @@
+[package]
+name = "siftmesh-bridge"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+
+[dependencies]
+anyhow = "1"
+reqwest = {version="0.12",default-features=false,features=["rustls-tls"]}
+serde_json = "1"
+sideb-musicbrainz = {path="../plugins/musicbrainz"}
+sideb-sdk = {path="../plugins/sdk"}
+siftmesh = {path="../../SiftMesh"}
+tokio = {version="1",features=["rt","macros"]}
+sideb-catalogs = {path="../plugins/catalogs"}
+rusqlite = {version="0.32",features=["bundled"]}
+duckdb = { version = "=1.20001.0", optional = true, default-features = false }
+
+[features]
+duckdb = ["dep:duckdb"]

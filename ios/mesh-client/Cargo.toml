@@ -1,0 +1,15 @@
+[package]
+name = "mesh-client"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "1"
+serde_json = "1"
+siftmesh = {path = "../../../SiftMesh"}
+
+[workspace]
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt"] }

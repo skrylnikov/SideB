@@ -1,0 +1,106 @@
+.copy-group {
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.copy-group summary,
+.copy-sources strong,
+.copy-status,
+.copy-chosen {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.copy-group summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 14px 0;
+  gap: 14px;
+}
+.copy-group summary::-webkit-details-marker {
+  display: none;
+}
+.copy-group summary > .cover {
+  width: 54px;
+  height: 54px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.copy-group summary svg {
+  flex-shrink: 0;
+}
+.copy-group[open] summary > svg {
+  transform: rotate(180deg);
+}
+.copy-group small {
+  display: block;
+  margin: 4px 0;
+  font-size: 13px;
+}
+.copy-status {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--warning);
+}
+.copy-chosen,
+.copy-status[data-merged="true"] {
+  color: var(--positive);
+}
+.copy-sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(252px, 100%), 1fr));
+  gap: 14px;
+}
+.copy-sources article {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 14px;
+}
+.copy-sources button,
+.copy-chosen {
+  margin: 8px 0 15px;
+  height: 26px;
+  font-size: 13px;
+}
+.copy-track {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  gap: 5px;
+  padding: 8px 0;
+  font-size: 14px;
+  border-top: 1px solid var(--line);
+}
+.copy-track span,
+.copy-track time {
+  color: var(--muted);
+  font-size: 13px;
+}
+.copies [role="alert"] {
+  color: var(--accent);
+}
+@media (max-width: 620px) {
+  .copies .personal-tools input {
+    min-width: 190px;
+  }
+  .copy-group summary {
+    display: grid;
+    grid-template-columns: 46px 1fr 18px;
+    gap: 3px 11px;
+  }
+  .copy-group summary > .cover {
+    width: 46px;
+    height: 46px;
+    grid-row: span 2;
+  }
+  .copy-status {
+    grid-column: 2;
+    margin: 0;
+  }
+  .copy-group summary > svg {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+}

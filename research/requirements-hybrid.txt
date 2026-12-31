@@ -1,0 +1,4 @@
+# Optional routing and hybrid experiments, tested separately from CLAP inference on Python 3.12.
+numpy==2.5.5
+faiss-cpu==1.16.1
+tantivy==0.27.0

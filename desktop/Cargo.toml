@@ -1,0 +1,27 @@
+[workspace]
+
+[package]
+name = "sideb-desktop"
+version = "0.7.2"
+edition = "2024"
+
+[dependencies]
+time = "0.3"
+sideb-recommendations = {path = "../crates/recommendations"}
+gpui-kit = "=1.1.0"
+reqwest = {version = "0.12", default-features = false, features = ["blocking","json","rustls-tls-native-roots"]}
+serde = {version = "1", features = ["derive"]}
+image = { version = "0.25", default-features = false, features = ["png","jpeg","webp"] }
+rand = "0.9"
+serde_json = "1"
+sha2 = "0.10"
+security-framework = "3"
+tempfile = "3"
+uuid = {version = "1", features = ["v4"]}
+
+
+[profile.dev]
+debug = 0
+
+[features]
+smoke = []

@@ -1,0 +1,83 @@
+.labControls,
+.labSides,
+.labSeed {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.labControls {
+  grid-template-columns: minmax(0, 2fr) minmax(200px, 1fr);
+}
+.labSeed {
+  margin: 20px 0;
+  align-items: center;
+  background: var(--success-bg);
+  border-radius: 16px;
+  padding: 8px 18px;
+}
+.lab article {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+}
+.lab h3 {
+  margin: 0 0 8px;
+}
+.audition {
+  width: 100%;
+  justify-content: start;
+  padding: 9px;
+  border-radius: 10px;
+}
+.audition span {
+  min-width: 0;
+}
+.audition b,
+.audition small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.audition svg {
+  flex: none;
+}
+.audition.active {
+  background: #191a18;
+  color: white;
+}
+.lab footer {
+  padding-top: 16px;
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 620px) {
+  .labControls,
+  .labSeed {
+    grid-template-columns: 100%;
+    gap: 8px;
+  }
+  .labSides {
+    gap: 6px;
+  }
+  .lab article {
+    padding: 8px;
+  }
+  .audition {
+    padding: 8px 2px;
+    font-size: 13px;
+    gap: 4px;
+  }
+}
+.audition.active {
+  background: linear-gradient(
+    to right,
+    #365f49 var(--progress, 0%),
+    #191a18 var(--progress, 0%)
+  );
+}
+.lab footer a {
+  color: inherit;
+  margin-left: auto;
+}

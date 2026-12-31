@@ -1,0 +1,76 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sideb-bridge
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sideb-bridge
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: sideb-bridge}
+  template:
+    metadata:
+      labels: {app: sideb-bridge}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      initContainers:
+        - name: identity
+          image: sideb-bridge:local
+          command: [/bin/sh, -ec, "test -s /data/bridge.key || exec siftmesh-bridge keygen /data/bridge.key"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+      containers:
+        - name: bridge
+          image: sideb-bridge:local
+          env:
+            - {name: SIFTMESH_DIRECT_LISTEN, value: "0.0.0.0:31421"}
+            - {name: SIFTMESH_RESERVE, value: "1"}
+          envFrom:
+            - secretRef: {name: sideb-bridge-config}
+          ports:
+            - {name: mesh, containerPort: 31421}
+          readinessProbe:
+            tcpSocket: {port: mesh}
+            periodSeconds: 15
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: sideb-bridge}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sideb-bridge
+spec:
+  type: NodePort
+  selector: {app: sideb-bridge}
+  ports:
+    - {name: mesh, port: 31421, targetPort: mesh, nodePort: 31421}

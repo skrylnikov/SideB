@@ -1,0 +1,24 @@
+services:
+  sideb:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3080:3080"
+    environment:
+      SIDEB_PASSWORD: ${SIDEB_PASSWORD:?Set SIDEB_PASSWORD}
+      SIDEB_CONTACT: ${SIDEB_CONTACT:-self-hosted}
+      SIDEB_AUTO_INDEX: ${SIDEB_AUTO_INDEX:-1}
+      SIDEB_TRACKER_AVAILABILITY: ${SIDEB_TRACKER_AVAILABILITY:-0}
+      LASTFM_API_KEY: ${LASTFM_API_KEY:-}
+      RUTRACKER_COOKIE: ${RUTRACKER_COOKIE:-}
+      RUTRACKER_USERNAME: ${RUTRACKER_USERNAME:-}
+      RUTRACKER_PASSWORD: ${RUTRACKER_PASSWORD:-}
+      FLARESOLVERR_URL: ${FLARESOLVERR_URL:-}
+      BYPARR_URL: ${BYPARR_URL:-}
+    volumes:
+      - ${MUSIC_PATH:-./music}:/music:ro
+      - state:/data
+      - downloads:/downloads
+volumes:
+  state:
+  downloads:

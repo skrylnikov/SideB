@@ -1,0 +1,17 @@
+PRODUCT_BUNDLE_IDENTIFIER = $(SIDEB_BUNDLE_ID)
+PRODUCT_NAME = SideB
+MARKETING_VERSION = 0.11.0
+CURRENT_PROJECT_VERSION = 27
+CODE_SIGN_STYLE = Automatic
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+TARGETED_DEVICE_FAMILY = 1
+SWIFT_VERSION = 5.0
+SWIFT_OBJC_BRIDGING_HEADER = SideB/AudioFilter.h
+INFOPLIST_FILE = Info.plist
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+SUPPORTS_MACCATALYST = NO
+ALWAYS_SEARCH_USER_PATHS = NO
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+HEADER_SEARCH_PATHS = $(inherited) "$(SRCROOT)/.build/xiph/include"
+LIBRARY_SEARCH_PATHS = $(inherited) "$(SRCROOT)/.build/xiph/arm64-$(PLATFORM_NAME)" "$(SRCROOT)/GuestBuild/$(PLATFORM_NAME)"
+OTHER_LDFLAGS = $(inherited) -framework MediaToolbox -lSideBOpus -lsideb_guest -framework CoreFoundation -framework Security -framework SystemConfiguration -lz -liconv -lc++

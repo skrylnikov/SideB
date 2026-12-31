@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>SideB · Сравнение звука</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #111316;
+      color: #f6f5f0;
+      font: 16px/1.5 system-ui;
+      --mint: #b6f4ce;
+      color-scheme: dark;
+    }
+    main {
+      width: min(920px, 94%);
+      margin: 22px auto 80px;
+    }
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      color: var(--mint);
+      letter-spacing: 0.1em;
+      font-size: 13px;
+    }
+    h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      letter-spacing: -0.04em;
+      margin: 8px 0;
+    }
+    h2 {
+      font-size: 21px;
+      margin: 0 0 14px;
+    }
+    section {
+      background: #1b1e22;
+      border: 1px solid #32363b;
+      border-radius: 20px;
+      padding: clamp(14px, 2vw, 20px);
+      margin: 18px 0;
+    }
+    p,
+    small,
+    label {
+      color: #b3b9c1;
+    }
+    label {
+      font-size: 14px;
+      flex: 1;
+      min-width: 145px;
+    }
+    button,
+    select {
+      background: #292e34;
+      border: 1px solid #404750;
+      border-radius: 11px;
+      color: inherit;
+      padding: 12px;
+      font: inherit;
+      cursor: pointer;
+    }
+    select {
+      display: block;
+      width: 100%;
+      margin-top: 5px;
+      color: white;
+    }
+    button:hover {
+      border-color: var(--mint);
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    .primary,
+    [aria-pressed="true"] {
+      background: var(--mint);
+      color: #11251c;
+      font-weight: 650;
+    }
+    input {
+      accent-color: var(--mint);
+      flex: 1;
+      min-width: 60px;
+    }
+    #switches button {
+      flex: 1;
+      font-size: 21px;
+      padding: 18px;
+    }
+    #switches {
+      margin: 20px 0;
+    }
+    #status {
+      min-height: 26px;
+      color: var(--mint);
+    }
+    #answer {
+      margin-top: 14px;
+    }
+    #answer button {
+      flex: 1;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #34383e;
+      margin: 14px 0;
+    }
+    strong {
+      color: var(--mint);
+    }
+    table {
+      font-variant-numeric: tabular-nums;
+      width: 100%;
+      text-align: right;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    td,
+    th {
+      padding: 9px 5px;
+      border-bottom: 1px solid #34383e;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    th {
+      color: #b3b9c1;
+      font-weight: 500;
+    }
+    summary {
+      cursor: pointer;
+    }
+    #history {
+      max-height: 200px;
+      overflow: auto;
+    }
+    #track {
+      font-size: 16px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+    header button,
+    #back {
+      background: transparent;
+      font-size: 14px;
+      padding: 8px 12px;
+      color: #d4dadf;
+    }
+    #steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 0;
+      margin: 24px 0;
+      list-style: none;
+    }
+    #steps li {
+      border-top: 3px solid #393f45;
+      padding-top: 8px;
+      font-size: 14px;
+      color: #a6acb4;
+    }
+    #steps .done {
+      border-color: #6b9581;
+    }
+    #steps [aria-current] {
+      color: var(--mint);
+      border-color: var(--mint);
+      font-weight: 650;
+    }
+    #hint {
+      max-width: 72ch;
+      margin: 6px 0 18px;
+    }
+    #switches button {
+      min-width: 0;
+      font-size: 18px;
+      padding: 16px 6px;
+    }
+    #switches button[data-heard]::after {
+      content: " ✓";
+      font-size: 14px;
+    }
+    #status {
+      margin: 12px 0;
+    }
+    #answer button {
+      min-width: 125px;
+    }
+    #answer button:only-child {
+      flex: auto;
+    }
+    #output .row > div {
+      flex: 1;
+      background: #242a2e;
+      padding: 16px;
+      border-radius: 12px;
+      min-width: 150px;
+    }
+    #output strong {
+      display: block;
+      font-size: 23px;
+    }
+    #total {
+      font-size: 19px;
+      color: var(--mint);
+    }
+    details {
+      border-top: 1px solid #34383e;
+      padding: 16px 0;
+    }
+    #question {
+      line-height: 1.3;
+    }
+    #switches {
+      margin: 16px 0 8px;
+    }
+    #answer button:disabled {
+      opacity: 0.55;
+    }
+    #time {
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+    }
+    @media (max-width: 550px) {
+      #steps li {
+        font-size: 11px;
+      }
+      #steps {
+        gap: 4px;
+        margin: 14px 0;
+      }
+      #steps li span {
+        display: block;
+      }
+      #switches button {
+        font-size: 15px;
+      }
+      #answer {
+        gap: 6px;
+      }
+      #answer button {
+        min-width: 105px;
+        font-size: 14px;
+      }
+      header {
+        font-size: 11px;
+      }
+      header button {
+        font-size: 12px;
+      }
+      main {
+        margin-top: 14px;
+      }
+      #hint {
+        font-size: 15px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <b>SideB / АУДИОЛАБОРАТОРИЯ</b><button id="toggle">Ручной режим</button>
+    </header>
+    <ol id="steps">
+      <li><span>01</span> Разминка</li>
+      <li><span>02</span> Стриминг</li>
+      <li><span>03</span> Библиотека</li>
+      <li><span>04</span> Итог</li>
+    </ol>
+    <h1 id="heading"></h1>
+    <p id="hint"></p>
+    <section id="manual" hidden>
+      <div class="row">
+        <label>Для стриминга<select id="stream"></select></label
+        ><label>Для библиотеки<select id="library"></select></label
+        ><label
+          >Третья версия<select id="archive">
+            <option value="0">Без оригинала</option>
+            <option value="1">Добавить FLAC</option>
+          </select></label
+        >
+      </div>
+      <p id="storage"></p>
+      <small
+        >Оценка на 4 минуты по всей выборке. Оригинал учитывает теги и обложки.
+        Копии рассчитаны без них.</small
+      >
+    </section>
+    <section id="player">
+      <label>Фрагмент<select id="track"></select></label>
+      <div id="options" class="row" style="margin-top: 14px" hidden>
+        <label
+          >Сравнение<select id="pair">
+            <option value="sl">Стриминг и библиотека</option>
+            <option value="so">Стриминг и оригинал</option>
+            <option value="lo">Библиотека и оригинал</option>
+          </select></label
+        ><label
+          >Задача<select id="mode">
+            <option value="abx">ABX · Узнать X</option>
+            <option value="prefer">A/B · Выбрать лучший</option>
+          </select></label
+        >
+      </div>
+      <hr />
+      <h2 id="question"></h2>
+      <div class="row">
+        <button id="play" class="primary">Слушать</button
+        ><input
+          id="seek"
+          aria-label="Позиция"
+          type="range"
+          min="0"
+          max="30"
+          step=".01"
+          value="0"
+        /><span id="time">0.0 / 30 с</span>
+      </div>
+      <div class="row" id="switches">
+        <button>A</button><button>B</button><button>X</button>
+      </div>
+      <small id="tip"></small>
+      <p id="status" role="status"></p>
+      <div class="row" id="answer"></div>
+    </section>
+    <section id="output" hidden>
+      <button id="apply" class="primary" hidden>
+        Применить для этого устройства
+      </button>
+      <h2 id="trackTitle"></h2>
+      <div class="row" id="cards"></div>
+      <p id="reason"></p>
+      <label id="keepLabel"
+        ><input type="checkbox" id="keep" /> Добавить оригинал FLAC к двум
+        версиям</label
+      >
+      <p id="total"></p>
+      <small
+        >Оценка на 4 минуты по всей выборке. Результат относится к выбранному
+        фрагменту. Ничего не публикуется.</small
+      >
+      <hr />
+      <div class="row">
+        <button id="another" class="primary">Проверить другой трек</button
+        ><button id="repeat">Пройти заново</button>
+      </div>
+    </section>
+    <div class="row">
+      <button id="back" hidden>← Назад</button
+      ><button id="save" hidden>Скачать результаты JSON</button>
+    </div>
+    <details id="log" hidden>
+      <summary>История ответов</summary>
+      <div id="history"></div>
+      <small>Скачай результаты до закрытия страницы.</small>
+    </details>
+    <details>
+      <summary>Размеры файлов и скорость кодирования</summary>
+      <table>
+        <thead>
+          <tr>
+            <th>Формат</th>
+            <th>кбит/с</th>
+            <th>МБ / 4 мин</th>
+            <th id="encoding"></th>
+          </tr>
+        </thead>
+        <tbody id="metrics"></tbody>
+      </table>
+      <p id="method"></p>
+    </details>
+  </main>
+  <script type="application/json" id="report">
+    /*REPORT*/
+  </script>
+  <script>
+    const report = JSON.parse(document.getElementById("report").textContent),
+      $ = (id) => document.getElementById(id),
+      tracks = report.tracks;
+    const names = report.live
+      ? report.rates.map((k) => "Opus" + k)
+      : Object.keys(tracks[0].profiles).sort((a, b) =>
+          a.localeCompare(b, "en", { numeric: true }),
+        );
+    const mean = (fn) => tracks.reduce((s, t) => s + fn(t), 0) / tracks.length;
+    const lossy = report.live && !tracks[0].lossless;
+    const pretty = (n) =>
+      lossy && n === "FLAC"
+        ? report.mp3
+          ? "MP3"
+          : "Исходник"
+        : n.replace(/^(MP3|Opus|AAC)/, "$1 ").trim();
+    const size = { FLAC: (mean((t) => t.original / t.duration) * 240) / 1e6 };
+    for (const name of names) {
+      size[name] = report.live
+        ? Number(name.slice(4)) * 0.03
+        : (mean((t) => t.profiles[name].bytes / t.profiles[name].seconds) *
+            240) /
+          1e6;
+      for (const field of ["stream", "library"])
+        $(field).add(new Option(pretty(name), name));
+    }
+    $("seek").max = report.seconds;
+    $("encoding").textContent = report.live
+      ? ""
+      : "мс / " + tracks[0].profiles[names[0]].seconds + " с";
+    if (lossy && !report.mp3) {
+      const warning = document.createElement("p");
+      warning.textContent =
+        "В выборке нет FLAC. Сравниваем с доступной записью, уже сжатой с потерями. Результат относится только к повторному кодированию.";
+      $("hint").after(warning);
+    }
+    $("stream").value = "Opus64";
+    $("library").value = report.live ? "Opus160" : "Opus128";
+    tracks.forEach((t, i) =>
+      $("track").add(
+        new Option(
+          t.title +
+            (report.mp3 ? " · MP3 " + t.kbps + " кбит/с" : "") +
+            " · старт на " +
+            Math.floor(t.offset) +
+            "-й секунде",
+          i,
+        ),
+      ),
+    );
+    for (const n of [...names, "FLAC"]) {
+      const tr = $("metrics").insertRow();
+      for (const v of [
+        pretty(n),
+        Math.round(size[n] / 0.03),
+        size[n].toFixed(2),
+        report.live || n === "FLAC"
+          ? "—"
+          : Math.round(mean((t) => t.profiles[n].ms)),
+      ])
+        tr.insertCell().textContent = v;
+    }
+    $("method").textContent =
+      tracks.length +
+      " треков · средние значения · стерео 48 кГц · " +
+      (report.live
+        ? "Расчёт по целевому битрейту"
+        : report.ffmpeg.split(" Copyright")[0]);
+    const buttons = [...$("switches").children],
+      historyRows = [],
+      cache = new Map();
+    let ctx,
+      voices = [],
+      started = 0,
+      position = 0,
+      playing = false,
+      selected = 0,
+      version = 0,
+      files = [],
+      mapping = [],
+      answers = [],
+      heard = new Set(),
+      ready = false,
+      finished = false;
+    let guided = !report.mp3,
+      step = 0,
+      rateIndex = 0,
+      streamPick,
+      libraryPick;
+    const ladder = [32, 48, 64, 80, 96, 128, 160];
+    const warm = () => guided && step === 0;
+    const abx = () => !guided && $("mode").value === "abx",
+      bit = () => crypto.getRandomValues(new Uint8Array(1))[0] & 1;
+    function clip(i, name, data) {
+      const raw = typeof data === "string" ? atob(data) : "",
+        bytes = new Uint8Array(raw.length);
+      for (let j = 0; j < raw.length; j++) bytes[j] = raw.charCodeAt(j);
+      const pending = ctx
+        .decodeAudioData(raw ? bytes.buffer : data)
+        .then((buf) => {
+          if (
+            buf.numberOfChannels !== 2 ||
+            buf.length !== report.seconds * report.rate
+          )
+            throw Error("Длина фрагмента не совпала");
+          let sum = 0,
+            peak = 0;
+          for (let c = 0; c < 2; c++) {
+            const channel = buf.getChannelData(c);
+            for (const v of channel) {
+              sum += v * v;
+              peak = Math.max(peak, Math.abs(v));
+            }
+          }
+          const rms = Math.sqrt(sum / (2 * buf.length));
+          if (!(rms > 0)) throw Error("Пустой фрагмент");
+          return { buf, rms, peak };
+        });
+      cache.set(i + "-" + name, pending);
+      return pending;
+    }
+    function load(key) {
+      if (cache.has(key)) return Promise.resolve(cache.get(key));
+      if (report.live) {
+        const [i, name] = key.split("-");
+        const kind = name === "FLAC" ? "original" : name.toLowerCase();
+        return fetch(
+          "/api/quality/clip/" + encodeURIComponent(tracks[i].id) + "/" + kind,
+        ).then(async (r) => {
+          if (!r.ok) throw Error("clip");
+          return clip(i, name, await r.arrayBuffer());
+        });
+      }
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = key + ".js";
+        s.onload = () => {
+          s.remove();
+          cache.has(key) ? resolve(cache.get(key)) : reject();
+        };
+        s.onerror = () => {
+          s.remove();
+          reject();
+        };
+        document.body.append(s);
+      });
+    }
+    function current() {
+      return playing
+        ? Math.max(0, ctx.currentTime - started) % report.seconds
+        : position;
+    }
+    function stop() {
+      position = current();
+      playing = false;
+      for (const v of voices) {
+        v.src.stop();
+        v.src.disconnect();
+        v.gain.disconnect();
+      }
+      voices = [];
+      $("play").textContent = "Слушать";
+    }
+    function start() {
+      const level = Math.min(...files.map((f) => (0.8 * f.rms) / f.peak));
+      const when = ctx.currentTime + 0.015;
+      started = when - position;
+      voices = files.map((f, i) => {
+        const src = ctx.createBufferSource(),
+          gain = ctx.createGain(),
+          scale = level / f.rms;
+        src.buffer = f.buf;
+        src.loop = true;
+        src.connect(gain);
+        gain.connect(ctx.destination);
+        gain.gain.value = mapping[selected] === i ? scale : 0;
+        src.start(when, position);
+        return { src, gain, scale };
+      });
+      playing = true;
+      $("play").textContent = "Пауза";
+    }
+    function mark() {
+      buttons.forEach((b, j) =>
+        b.setAttribute("aria-pressed", String(j === selected)),
+      );
+      if (playing) heard.add(selected);
+      buttons.forEach((b, i) => b.toggleAttribute("data-heard", heard.has(i)));
+      const missing = buttons.filter((b, i) => !b.hidden && !heard.has(i));
+      $("status").textContent = missing.length
+        ? "Послушай " + missing.map((b) => b.textContent).join(" и ") + "."
+        : warm()
+          ? "Теперь попробуем вслепую. Разминка не влияет на результат."
+          : abx()
+            ? "Какой вариант повторяет X?"
+            : "Теперь выбери ответ. Можно переключаться ещё.";
+      for (const b of $("answer").children)
+        b.disabled = heard.size < (abx() ? 3 : 2);
+    }
+    async function listen(i) {
+      const token = version;
+      await ctx.resume();
+      if (token !== version || !ready || finished) return;
+      selected = i;
+      if (!playing) start();
+      else
+        voices.forEach(({ gain, scale }, j) => {
+          const t = ctx.currentTime;
+          gain.gain.cancelScheduledValues(t);
+          gain.gain.setValueAtTime(gain.gain.value, t);
+          gain.gain.linearRampToValueAtTime(
+            mapping[i] === j ? scale : 0,
+            t + 0.012,
+          );
+        });
+      mark();
+    }
+    buttons.forEach((b, i) => (b.onclick = () => listen(i)));
+    $("play").onclick = () => (playing ? stop() : listen(selected));
+    $("seek").oninput = () => {
+      const resume = playing;
+      stop();
+      position = Math.min(Number($("seek").value), report.seconds - 0.01);
+      if (resume) start();
+    };
+    function tick() {
+      const t = current();
+      if (playing) $("seek").value = t;
+      $("time").textContent = t.toFixed(1) + " / " + report.seconds + " с";
+      requestAnimationFrame(tick);
+    }
+    function pair() {
+      if (warm()) return ["FLAC", "Opus24"];
+      if (guided) return ["Opus" + ladder[rateIndex], "FLAC"];
+      const dict = { s: $("stream").value, l: $("library").value, o: "FLAC" };
+      return [...$("pair").value].map((k) => dict[k]);
+    }
+    function round() {
+      stop();
+      position = 0;
+      $("seek").value = 0;
+      selected = 0;
+      heard.clear();
+      finished = false;
+      if (warm()) {
+        mapping = [0, 1];
+        $("question").textContent =
+          "Начни с оригинала, затем включи сжатую версию";
+        $("answer").replaceChildren(
+          action("Дальше · Стриминг →", () => go(1, 2), true),
+        );
+      } else {
+        const a = bit();
+        mapping = [a, 1 - a, bit()];
+        $("question").textContent = abx()
+          ? "Раунд " + (answers.length + 1) + " из 12 · С чем совпадает X?"
+          : guided
+            ? "Какой вариант звучит лучше?"
+            : "Какая версия звучит лучше?";
+        $("status").textContent = "Прослушай все варианты перед ответом.";
+        $("answer").replaceChildren();
+        for (const [i, label] of (abx()
+          ? ["X = A", "X = B"]
+          : ["Лучше A", "Лучше B", guided ? "Не слышу разницы" : "Одинаково"]
+        ).entries()) {
+          const b = document.createElement("button");
+          b.textContent = label;
+          b.onclick = () => vote(i);
+          $("answer").append(b);
+        }
+      }
+      buttons[0].textContent = warm() ? "Оригинал" : "A";
+      buttons[1].textContent = warm() ? "Opus 24" : "B";
+      buttons[2].hidden = !abx();
+      $("tip").textContent = warm()
+        ? "Кнопки переключают один и тот же момент. Фрагмент повторяется по кругу."
+        : "Переключайся между версиями без паузы. В каждом сравнении буквы назначаются случайно.";
+      for (const b of [...buttons, $("play")]) b.disabled = false;
+      mark();
+    }
+    function vote(i) {
+      if (finished || !ready || heard.size < (abx() ? 3 : 2)) return;
+      const p = pair();
+      answers.push({
+        A: p[mapping[0]],
+        B: p[mapping[1]],
+        X: abx() ? p[mapping[2]] : null,
+        choice: i === 2 ? "=" : p[mapping[i]],
+      });
+      if (abx() && answers.length < 12) {
+        round();
+        return;
+      }
+      stop();
+      finished = true;
+      for (const b of [...buttons, $("play")]) b.disabled = true;
+      const score = answers.filter((a) => a.X === a.choice).length;
+      const result = abx()
+        ? score +
+          "/12 верно. " +
+          (score >= 10
+            ? "Порог различимости пройден."
+            : "Различимость не подтверждена.")
+        : i === 2
+          ? "Одинаково"
+          : "Выбор — " + pretty(p[mapping[i]]);
+      const title = tracks[+$("track").value].title;
+      historyRows.push({
+        title,
+        pair: p,
+        mode: guided ? "prefer" : $("mode").value,
+        answers,
+        result,
+      });
+      const row = document.createElement("p");
+      row.textContent =
+        title + " · " + p.map(pretty).join(" / ") + " · " + result;
+      $("history").prepend(row);
+      $("status").textContent =
+        result +
+        " A — " +
+        pretty(p[mapping[0]]) +
+        ", B — " +
+        pretty(p[mapping[1]]);
+      $("log").hidden = $("save").hidden = false;
+      if (guided) {
+        historyRows.at(-1).stage = step === 1 ? "stream" : "library";
+        reveal(p[0], answers[0].choice);
+        return;
+      }
+      const next = document.createElement("button");
+      next.textContent = "Ещё раз";
+      next.onclick = () => {
+        answers = [];
+        round();
+      };
+      $("answer").replaceChildren(next);
+      if (report.mp3 && parent !== window) {
+        $("answer").append(
+          action(
+            "Включить экономичную стратегию",
+            () =>
+              parent.postMessage({ type: "sideb-economy" }, location.origin),
+            true,
+          ),
+        );
+      }
+    }
+    function action(text, fn, primary = false) {
+      const b = document.createElement("button");
+      b.textContent = text;
+      b.onclick = fn;
+      if (primary) b.className = "primary";
+      return b;
+    }
+    function reveal(candidate, choice) {
+      const original = choice === "FLAC",
+        stream = step === 1;
+      const title = pretty(candidate);
+      const note = original
+        ? "Ты выбрал оригинал."
+        : choice === "="
+          ? "Разницы не слышно. Оставим меньший файл."
+          : "Ты выбрал " + title + ".";
+      $("question").textContent = note;
+      $("tip").textContent =
+        "Названия открыты. В следующем сравнении буквы снова назначим случайно.";
+      $("status").textContent =
+        "A — " + pretty(answers[0].A) + " · B — " + pretty(answers[0].B);
+      const box = $("answer");
+      box.replaceChildren();
+      if (original && rateIndex < (stream ? 4 : 6)) {
+        box.append(
+          action(
+            "Попробовать Opus " + ladder[rateIndex + 1] + " →",
+            () => go(step, rateIndex + 1),
+            true,
+          ),
+        );
+      } else if (stream) {
+        const accept = () => {
+          streamPick = original ? null : candidate;
+          go(2, 5);
+        };
+        if (original)
+          $("status").textContent +=
+            ". Для стриминга возьмём версию из библиотеки.";
+        box.append(action("Дальше · Библиотека →", accept, true));
+        if (!original && rateIndex > 0)
+          box.append(
+            action("Проверить Opus " + ladder[rateIndex - 1], () =>
+              go(1, rateIndex - 1),
+            ),
+          );
+      } else {
+        libraryPick = original ? "FLAC" : candidate;
+        box.append(action("Показать итог →", () => go(3), true));
+      }
+      box.append(action("Сравнить ещё раз", () => go(step, rateIndex)));
+    }
+    function summary() {
+      const stream = streamPick || libraryPick;
+      $("trackTitle").textContent = tracks[+$("track").value].title;
+      $("cards").replaceChildren();
+      for (const [label, key] of [
+        ["Стриминг", stream],
+        ["Библиотека", libraryPick],
+      ]) {
+        const card = document.createElement("div"),
+          name = document.createElement("strong");
+        name.textContent = pretty(key);
+        card.append(label, name, size[key].toFixed(2) + " МБ");
+        $("cards").append(card);
+      }
+      $("reason").textContent = streamPick
+        ? "Выбраны версии, которые ты предпочёл или не отличил от оригинала в этом сравнении."
+        : "На 96 кбит/с ты предпочёл оригинал. Для обеих задач предлагаем один файл и считаем его один раз.";
+      $("keepLabel").hidden = lossy || libraryPick === "FLAC";
+      $("keepLabel").lastChild.textContent =
+        " Добавить оригинал FLAC (+" + size.FLAC.toFixed(2) + " МБ)";
+      const variants = [
+        ...new Set([
+          stream,
+          libraryPick,
+          ...($("keep").checked ? ["FLAC"] : []),
+        ]),
+      ];
+      const mb = variants.reduce((total, k) => total + size[k], 0);
+      $("total").textContent =
+        "Всего " +
+        mb.toFixed(2) +
+        " МБ на трек · " +
+        mb.toFixed(1) +
+        " ГБ на 1000 треков";
+      $("apply").hidden = !report.live || parent === window;
+      $("apply").onclick = () =>
+        parent.postMessage(
+          {
+            type: "sideb-quality",
+            stream,
+            library: libraryPick,
+            original: !lossy && variants.includes("FLAC"),
+          },
+          location.origin,
+        );
+      historyRows.at(-1).recommendation = {
+        stream,
+        library: libraryPick,
+        variants,
+        mb,
+      };
+    }
+    function go(next, index = rateIndex) {
+      stop();
+      version++;
+      ready = false;
+      step = next;
+      rateIndex = index;
+      if (guided) window.scrollTo(0, 0);
+      $("manual").hidden = $("options").hidden = guided;
+      $("steps").hidden = !guided;
+      $("toggle").textContent = guided ? "Ручной режим" : "Пошаговый режим";
+      $("back").hidden = !guided || step === 0;
+      $("player").hidden = guided && step === 3;
+      $("output").hidden = !$("player").hidden;
+      [...$("steps").children].forEach((el, i) => {
+        el.classList.toggle("done", i < step);
+        if (step === i) el.setAttribute("aria-current", "step");
+        else el.removeAttribute("aria-current");
+      });
+      $("heading").textContent = guided
+        ? [
+            "Как звучит сжатие?",
+            "Выберем качество для стриминга",
+            "Выберем качество для библиотеки",
+            "Твои версии",
+          ][step]
+        : "Ручное сравнение";
+      $("hint").textContent = guided
+        ? [
+            "Сначала послушай пример с сильным сжатием. Обрати внимание на голос, тарелки и бас. Потом выберем две версии вслепую.",
+            "Сравниваем Opus " +
+              ladder[rateIndex] +
+              " кбит/с с оригиналом. Если разницы нет, можно сэкономить трафик. Если оригинал лучше, попробуем повысить качество.",
+            "Сравниваем Opus " +
+              ladder[rateIndex] +
+              " кбит/с с оригиналом. Выбери, что хочется оставить для повторного прослушивания.",
+            "Это предварительный выбор на слух. Попробуй ещё один трек, чтобы проверить его.",
+          ][step]
+        : abx()
+          ? "X — точная копия A или B. Послушай все три и укажи, с чем совпадает X. Всего 12 раундов. Смена настроек сбросит серию."
+          : "Послушай A и B и выбери, что нравится больше. Названия откроются после ответа.";
+      if (report.mp3) {
+        $("heading").textContent = "MP3 или Opus 160?";
+        $("hint").textContent =
+          "Сравни исходный MP3 и его копию в Opus 160. " +
+          $("hint").textContent;
+        if (tracks[+$("track").value].kbps < 240) {
+          $("hint").textContent +=
+            " Этот MP3 ниже 240 кбит/с. Экономичная стратегия оставит его без изменений.";
+        }
+        $("manual").hidden = $("toggle").hidden = true;
+        $("pair").parentElement.hidden = true;
+      }
+      if (guided && step === 3) {
+        summary();
+        return;
+      }
+      reset();
+    }
+    $("toggle").onclick = () => {
+      guided = !guided;
+      go(0);
+    };
+    $("back").onclick = () =>
+      step === 3
+        ? go(2, rateIndex)
+        : step === 2
+          ? go(1, streamPick ? ladder.indexOf(+streamPick.slice(4)) : 4)
+          : go(0);
+    $("keep").onchange = summary;
+    $("repeat").onclick = () => go(0);
+    $("another").hidden = tracks.length < 2;
+    $("another").onclick = () => {
+      $("track").selectedIndex = ($("track").selectedIndex + 1) % tracks.length;
+      go(1, 2);
+    };
+    function updateStorage() {
+      const s = $("stream").value,
+        l = $("library").value,
+        o = $("archive").value === "1";
+      const total = size[s] + size[l] + (o ? size.FLAC : 0);
+      $("storage").textContent =
+        s === l
+          ? "Выбери два разных профиля."
+          : "Стриминг " +
+            size[s].toFixed(2) +
+            " МБ + библиотека " +
+            size[l].toFixed(2) +
+            " МБ" +
+            (o ? " + FLAC " + size.FLAC.toFixed(2) + " МБ" : "") +
+            " = " +
+            total.toFixed(2) +
+            " МБ · " +
+            total.toFixed(1) +
+            " ГБ на 1000 треков";
+      return s !== l;
+    }
+    async function reset() {
+      const token = ++version;
+      stop();
+      ready = false;
+      answers = [];
+      files = [];
+      for (const b of [...buttons, $("play")]) b.disabled = true;
+      $("answer").replaceChildren();
+      $("tip").textContent = "";
+      $("question").textContent = "";
+      if (!guided && !updateStorage()) {
+        $("status").textContent = "Профили совпадают";
+        return;
+      }
+      $("status").textContent = "Подготовка фрагмента…";
+      try {
+        ctx ??= new AudioContext({ sampleRate: report.rate });
+        const keys = pair().map((n) => $("track").value + "-" + n);
+        for (const key of cache.keys())
+          if (!keys.includes(key)) cache.delete(key);
+        const loaded = await Promise.all(keys.map(load));
+        if (token !== version) return;
+        files = loaded;
+        ready = true;
+        round();
+      } catch {
+        if (token === version)
+          $("status").textContent =
+            "Не удалось подготовить звук. Выбери другой трек или повтори попытку.";
+      }
+    }
+    for (const id of ["track", "mode", "stream", "library", "pair"])
+      $(id).onchange = () => go(0);
+    $("archive").onchange = () => updateStorage();
+    $("save").onclick = () => {
+      const link = document.createElement("a");
+      link.download = "sideb-codecs.json";
+      link.href = URL.createObjectURL(
+        new Blob(
+          [
+            JSON.stringify(
+              { report, historyRows },
+              (_, value) => (report.mp3 && value === "FLAC" ? "MP3" : value),
+              2,
+            ),
+          ],
+          {
+            type: "application/json",
+          },
+        ),
+      );
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    };
+    if (report.mp3) {
+      $("pair").value = "lo";
+      $("mode").value = "prefer";
+    }
+    tick();
+    go(0);
+  </script>
+</html>

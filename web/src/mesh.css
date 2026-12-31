@@ -1,0 +1,231 @@
+.mesh-spacer {
+  flex: 1;
+}
+.mesh {
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+.mesh-modes,
+.mesh-actions,
+.mesh-head,
+.mesh-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.mesh-modes {
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.mesh-modes button {
+  font-size: 14px;
+  font-weight: bold;
+  padding: 10px 14px;
+  border-radius: 22px;
+  background: var(--soft);
+}
+.mesh-modes .selected {
+  background: var(--ink);
+}
+.mesh-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  margin-top: 12px;
+}
+.mesh-summary {
+  background: var(--soft);
+}
+.mesh-head > div,
+.mesh-actions > div {
+  flex: 1;
+  min-width: min(100%, 220px);
+}
+.mesh-head {
+  justify-content: space-between;
+}
+.mesh h3 {
+  margin: 0 0 12px;
+  font-size: 19px;
+  letter-spacing: -0.4px;
+}
+.mesh-summary h3 {
+  margin-bottom: 4px;
+}
+.mesh p,
+.mesh-badge,
+.mesh-diff {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.mesh p {
+  margin: 8px 0;
+}
+.mesh [role="alert"] {
+  color: var(--accent);
+}
+.mesh [role="status"] {
+  color: var(--positive);
+}
+.mesh-actions {
+  margin-top: 16px;
+}
+.mesh-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 26px;
+}
+.mesh-song,
+.mesh-song > div {
+  min-width: 0;
+}
+.mesh-song {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.mesh-song .cover {
+  position: relative;
+}
+.mesh-song .cover span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #191a1855;
+  color: white;
+  border-radius: 7px;
+}
+.mesh-song b {
+  margin-bottom: 2px;
+}
+.mesh-copy {
+  font-size: 13px;
+  font-weight: bold;
+  border-bottom: 2px solid var(--orange);
+  margin: 7px 0 0 58px;
+}
+.mesh-badge {
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  gap: 8px;
+}
+.mesh-badge strong {
+  color: var(--ink);
+}
+.mesh-hit,
+.mesh-diff {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.mesh-hit button {
+  margin-top: 9px;
+}
+.mesh-diff > div + div {
+  padding: 6px 0 0 32px;
+}
+.mesh-diff strong {
+  color: var(--ink);
+}
+.mesh-diff svg {
+  vertical-align: middle;
+}
+@media (max-width: 680px) {
+  .mesh-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mesh-box {
+    padding: 14px;
+  }
+  .mesh-modes button {
+    font-size: 13px;
+    padding: 9px;
+    gap: 6px;
+  }
+  .mesh-spacer {
+    display: none;
+  }
+}
+.recording-group {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+}
+.recording-file,
+.recording-file > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.recording-file .mesh-song {
+  flex: 1 1 260px;
+}
+.recording-group summary {
+  cursor: pointer;
+  width: fit-content;
+  font-size: 13px;
+  font-weight: bold;
+  margin: 8px 0 0 58px;
+}
+.recording-group details .recording-file {
+  margin: 12px 0 0 clamp(10px, 4vw, 58px);
+}
+.recordings .mesh-badge {
+  margin-top: 16px;
+}
+.metadata-field {
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.metadata-source {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 3px;
+}
+.metadata-field :is(.metadata-source, small, details) {
+  font-size: 13px;
+  color: var(--mantine-color-dimmed);
+}
+.metadata-field summary {
+  cursor: pointer;
+}
+.credit-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: flex-end;
+  margin-top: 12px;
+}
+.credit-filters > div {
+  min-width: 0;
+  flex: 1 1 200px;
+}
+.credit-filters > .mantine-Checkbox-root {
+  padding-bottom: 8px;
+}
+.recording-file > .credit-labels {
+  flex: 1 1 100%;
+  gap: 4px 12px;
+  padding-left: clamp(0px, 4vw, 58px);
+}
+.credit-labels button {
+  text-align: left;
+  font-size: 13px;
+  padding: 4px 7px;
+  background: var(--soft);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.credit-labels span {
+  color: var(--muted);
+  margin-right: 3px;
+}
+.credit-labels button:hover {
+  text-decoration: underline;
+}

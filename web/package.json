@@ -1,0 +1,31 @@
+{
+  "name": "sideb",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "sh build-engine.sh && vite",
+    "build": "sh build-engine.sh && pnpm run bundle",
+    "bundle": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "@mantine/core": "^8",
+    "@mantine/hooks": "^8",
+    "@nanostores/react": "^1",
+    "@wasm-audio-decoders/flac": "0.2.12",
+    "lucide-react": "^0.577.0",
+    "mpg123-decoder": "1.0.3",
+    "nanostores": "^1",
+    "ogg-opus-decoder": "1.7.5",
+    "react": "^19",
+    "react-dom": "^19",
+    "react-virtuoso": "^4.18.28"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "playwright": "^1",
+    "prettier": "^3",
+    "typescript": "^5.9",
+    "vite": "^7"
+  }
+}

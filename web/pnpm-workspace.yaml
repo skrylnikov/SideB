@@ -1,0 +1,5 @@
+allowBuilds:
+  esbuild: true
+
+patchedDependencies:
+  codec-parser@2.5.0: patches/codec-parser@2.5.0.patch

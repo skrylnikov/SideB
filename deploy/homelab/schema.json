@@ -1,0 +1,18 @@
+{
+  "collection": "music.recording",
+  "version": 3,
+  "fields": {
+    "artist": "text",
+    "title": "text",
+    "album": "text",
+    "genres": "keywords",
+    "year": "integer",
+    "available_to": "keywords",
+    "recording_key": "keyword",
+    "variants": "keyword",
+    "published": "integer"
+  },
+  "spaces": {
+    "clap-music-3windows-v1": 512
+  }
+}

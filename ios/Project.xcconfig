@@ -1,0 +1,2 @@
+SIDEB_BUNDLE_ID = dev.dskr.sideb
+#include? "Local.xcconfig"

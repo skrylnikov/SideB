@@ -1,0 +1,16 @@
+diff --git a/src/codecs/flac/FLACHeader.js b/src/codecs/flac/FLACHeader.js
+--- a/src/codecs/flac/FLACHeader.js
++++ b/src/codecs/flac/FLACHeader.js
+@@ -302,8 +302,10 @@ export default class FLACHeader extends CodecHeader {
+     // * `IIIIIIII|...`: VBR block size ? sample number : frame number
+     header[length] = 5;
+ 
+-    // check if there is enough data to parse UTF8
+-    data = yield* codecParser[readRawData](header[length] + 8, readOffset);
++    // A final constant FLAC frame can be shorter than 14 bytes. Waiting for
++    // more data merges it with the preceding frame during flush().
++    const width = Math.max(1, Math.clz32(~data[4] << 24));
++    data = yield* codecParser[readRawData](4 + width, readOffset);
+ 
+     const decodedUtf8 = FLACHeader._decodeUTF8Int(data[subarray](4));
+     if (!decodedUtf8) {

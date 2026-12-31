@@ -1,0 +1,158 @@
+name: SideB
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sideb-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SIFTMESH_REV: 64b9fdf54231b9a4e510b5bea095af1246a07d01
+  CARGO_PROFILE_DEV_DEBUG: '0'
+  CARGO_INCREMENTAL: '0'
+
+defaults:
+  run:
+    working-directory: SideB
+    shell: bash
+
+jobs:
+  server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: SideB
+          persist-credentials: false
+      - name: Check publication contents
+        run: |
+          git ls-files -ci --exclude-standard > "$RUNNER_TEMP/ignored"
+          cat "$RUNNER_TEMP/ignored"
+          test ! -s "$RUNNER_TEMP/ignored"
+          mkdir "$RUNNER_TEMP/snapshot"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/snapshot"
+          docker run --rm --network none -v "$RUNNER_TEMP/snapshot:/scan:ro" zricethezav/gitleaks@sha256:e1b35e12a8c6fa8901f060459cfb6b2fc4c484d3afbe3b029733a3bbfab07055 dir --redact /scan
+      - &rust
+        run: |
+          rustup toolchain install 1.95.0 --profile minimal --component rustfmt,clippy --no-self-update
+          rustup default 1.95.0
+      - &linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake clang ffmpeg libjxl-tools libchromaprint-tools python3-numpy
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace -- --test-threads=1
+      - run: cargo build --locked
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24'
+      - run: |
+          rustup target add wasm32-unknown-unknown
+          npm install -g pnpm@12.0.0-rc.8
+          pnpm --dir web install --frozen-lockfile
+          pnpm --dir web run build
+          (cd web && node --test ./*.test.mjs)
+      - run: pnpm --dir web exec playwright install --with-deps chromium
+      - run: |
+          python3 tests/smoke.py
+          python3 tests/enrichment.py
+          SIDEB_INDEX_PYTHON=/usr/bin/python3 python3 tests/audio_index.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: web
+          path: SideB/web/dist
+          if-no-files-found: error
+
+  mesh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - &mesh
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: skrylnikov/SiftMesh
+          ref: ${{ env.SIFTMESH_REV }}
+          path: SiftMesh
+          persist-credentials: false
+      - *rust
+      - *linux
+      - run: |
+          cargo build --locked --manifest-path ../SiftMesh/Cargo.toml --bin siftmesh-node --bin siftmesh-server
+          cargo build --locked --bin sideb
+          cargo build --locked --manifest-path bridge/Cargo.toml --target-dir target
+          for package in bridge ios/mesh-client ios/guest-rust; do
+            cargo test --locked --manifest-path "$package/Cargo.toml" --target-dir target
+          done
+      - run: |
+          python3 bridge/smoke.py
+          python3 bridge/recovery.py
+
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - *mesh
+      - run: |
+          SIDEB_PASSWORD="$(openssl rand -hex 18)"
+          export SIDEB_PASSWORD
+          docker compose config --quiet
+          docker build -t sideb:ci .
+          id=$(docker run -d -e SIDEB_PASSWORD -p 127.0.0.1:3080:3080 sideb:ci)
+          trap 'docker logs "$id"; docker rm -f "$id"' EXIT
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:3080/ -o /dev/null
+          curl -fsS -H 'Content-Type: application/json' --data "\"$SIDEB_PASSWORD\"" http://127.0.0.1:3080/api/login
+      - run: |
+          docker build --build-context mesh=../SiftMesh -f bridge/Dockerfile -t sideb-bridge:ci .
+          docker run --rm sideb-bridge:ci keygen /tmp/test.key
+
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - *checkout
+      - *mesh
+      - *rust
+      - run: |
+          rustup target add aarch64-apple-ios
+          bash ios/build-opus.sh
+          bash ios/build-guest.sh iphoneos
+          xcodebuild -project ios/SideB.xcodeproj -scheme SideB -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath ios/.build/DerivedData CODE_SIGNING_ALLOWED=NO build
+          cd ios/.build/DerivedData/Build/Products/Release-iphoneos
+          test -x SideB.app/Watch/SideBWatch.app/SideBWatch
+          test -x SideB.app/PlugIns/SideBWidget.appex/SideBWidget
+          ditto -c -k --keepParent SideB.app "$GITHUB_WORKSPACE/sideb-ios.zip"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ios-unsigned
+          path: sideb-ios.zip
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - *checkout
+      - *mesh
+      - *rust
+      - run: |
+          brew install ffmpeg jpeg-xl chromaprint uv
+          uv venv --managed-python --python 3.11 .venv-index
+          uv pip install --python .venv-index/bin/python numpy==2.4.6
+          cargo build --release --locked --manifest-path ../SiftMesh/Cargo.toml --bin siftmesh-node --bin siftmesh-library
+          (cd desktop && cargo test --locked)
+          bash desktop/macos.sh
+          python3 tests/local_core.py
+          ditto -c -k --keepParent desktop/target/SideB.app "$GITHUB_WORKSPACE/sideb-macos.zip"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: macos-adhoc
+          path: sideb-macos.zip
+          if-no-files-found: error

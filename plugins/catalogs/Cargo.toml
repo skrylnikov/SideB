@@ -1,0 +1,11 @@
+[package]
+name = "sideb-catalogs"
+edition = "2024"
+version = "0.1.0"
+
+[dependencies]
+sideb-sdk = {path="../sdk"}
+anyhow="1"
+serde_json="1"
+reqwest={version="0.12",default-features=false,features=["rustls-tls","json"]}
+tokio={version="1",features=["time","sync"]}

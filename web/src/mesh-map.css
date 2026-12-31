@@ -1,0 +1,222 @@
+.mesh-map {
+  padding: 22px 24px 12px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+.mesh-map h3 {
+  margin: 0 0 3px;
+  font-size: 23px;
+}
+.map-time,
+.map-reload {
+  font-size: 13px;
+  color: var(--muted);
+}
+.map-reload {
+  font-weight: 650;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+}
+.map-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 24px 0;
+  gap: 14px;
+}
+.map-strip > div {
+  display: grid;
+  gap: 3px;
+  padding-left: 22px;
+  border-left: 1px solid var(--line);
+}
+.map-strip > div:first-child {
+  padding: 0;
+  border: 0;
+}
+.map-strip b {
+  font-size: clamp(22px, 3vw, 34px);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+.map-strip span,
+.map-inspector small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.map-frame {
+  background: var(--soft);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.map-circuit {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  align-items: center;
+  gap: 48px;
+  padding: 24px;
+  background: radial-gradient(var(--line) 0.8px, transparent 1px) 0 0/14px 14px;
+}
+.map-source,
+.map-inspector {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.map-source {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 20px 10px;
+  border-radius: 16px;
+  justify-items: center;
+  text-align: center;
+}
+.map-source svg,
+.map-holder[aria-pressed="true"] svg {
+  color: var(--orange);
+}
+.map-branches {
+  position: relative;
+}
+.map-branches::before,
+.map-holder::before,
+.map-holder::after {
+  content: "";
+  position: absolute;
+  background: #abaea1;
+  width: 24px;
+  height: 1px;
+  top: 50%;
+  left: -24px;
+}
+.map-branches::before {
+  left: -48px;
+}
+.map-holder {
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.map-holder + .map-holder {
+  margin-top: 8px;
+}
+.map-holder::after {
+  width: 1px;
+  top: -4px;
+  height: calc(100% + 8px);
+}
+.map-holder:first-child::after {
+  top: 50%;
+  height: calc(50% + 4px);
+}
+.map-holder:last-child::after {
+  height: calc(50% + 4px);
+}
+.map-holder:only-child::after {
+  display: none;
+}
+.map-holder[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--orange);
+}
+.map-inspector {
+  padding: 16px;
+  background: var(--soft);
+}
+.map-inspector code {
+  font-size: 12px;
+  word-break: break-all;
+}
+.map-foot {
+  margin-top: 20px;
+}
+.map-foot button {
+  font-size: 14px;
+  font-weight: bold;
+}
+.mesh-origins {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.mesh-origins span {
+  font-size: 12px;
+  font-weight: 650;
+  background: var(--success-bg);
+  color: var(--positive);
+  border-radius: 12px;
+  padding: 3px 9px;
+}
+@media (max-width: 680px) {
+  .mesh-map {
+    padding: 15px 12px;
+  }
+  .map-strip {
+    grid-template-columns: repeat(2, 1fr);
+    margin: 18px 0;
+    gap: 14px 5px;
+  }
+  .map-strip > div {
+    padding-left: 10px;
+  }
+  .map-strip > div:nth-child(odd) {
+    padding: 0;
+    border: 0;
+  }
+  .map-time {
+    font-size: 11px;
+  }
+  .map-reload {
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+
+  .map-circuit {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 14px;
+  }
+  .map-branches {
+    margin-left: 18px;
+  }
+  .map-branches::before {
+    top: -14px;
+    left: -9px;
+    width: 1px;
+    height: calc(50% + 14px);
+  }
+  .map-holder::before {
+    left: -9px;
+    width: 9px;
+  }
+  .map-holder::after {
+    left: -9px;
+  }
+  .map-holder {
+    font-size: 12px;
+  }
+}
+
+.map-bridges {
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.map-bridges summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.map-bridges code {
+  display: block;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
