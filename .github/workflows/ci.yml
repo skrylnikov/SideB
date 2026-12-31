@@ -151,8 +151,7 @@ jobs:
           brew install ffmpeg jpeg-xl chromaprint uv
           uv venv --managed-python --python 3.11 .venv-index
           uv pip install --python .venv-index/bin/python numpy==2.4.6
-          cargo build --release --locked --manifest-path ../SiftMesh/Cargo.toml --bin siftmesh-node --bin siftmesh-library
-          (cd desktop && cargo fmt --check && cargo test --locked)
+          (cd desktop && cargo fmt --check)
           bash desktop/dist-macos.sh preview
           cd desktop/target/dist/*-local
           shasum -a 256 -c ./*.sha256

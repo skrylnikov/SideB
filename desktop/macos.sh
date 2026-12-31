@@ -35,7 +35,7 @@ if [[ -n ${SIDEB_IDENTITY:-} ]]; then
   cp "$SIDEB_SPARKLE/LICENSE" "$app/Contents/Resources/Sparkle-LICENSE.txt"
   plutil -insert SUPublicEDKey -string "$SIDEB_PUBLIC_KEY" "$plist"
   plutil -insert SUFeedURL -string https://github.com/skrylnikov/SideB/releases/download/desktop-updates/appcast.xml "$plist"
-  for key in SUEnableAutomaticChecks SURequireSignedFeed SUVerifyUpdateBeforeExtraction; do
+  for key in SUEnableAutomaticChecks SURequireSignedFeed SURequireFeedBundleIdentifier SUVerifyUpdateBeforeExtraction; do
     plutil -insert "$key" -bool YES "$plist"
   done
   plutil -insert SUAllowsAutomaticUpdates -bool NO "$plist"

@@ -6,6 +6,7 @@ mkdir -p target/dist
 work=$(mktemp -d "$PWD/target/dist-work.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 export SIDEB_STAGE="$work/image"
+export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--remap-path-prefix=$HOME=/build"
 account=dev.dskr.sideb.desktop
 version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
 name="SideB-$version-macos-arm64"
@@ -21,7 +22,6 @@ case ${1:-preview} in
       { echo "Commit changes in SideB and SiftMesh before signing" >&2; exit 1; }
     revision=$(git rev-parse HEAD)
     [[ $(git -C ../../SiftMesh rev-parse HEAD) == "$(awk '/^  SIFTMESH_REV:/ {print $2}' ../.github/workflows/ci.yml)" ]]
-    (cd .. && cargo build --locked --release --manifest-path ../SiftMesh/Cargo.toml --bin siftmesh-node --bin siftmesh-library)
     command -v fpcalc
     export SIDEB_SPARKLE="$work/sparkle"
     bash sparkle.sh "$SIDEB_SPARKLE"
@@ -29,6 +29,8 @@ case ${1:-preview} in
     [[ $("$SIDEB_SPARKLE/bin/generate_keys" --account "$account" -p) == "$SIDEB_PUBLIC_KEY" ]] ;;
   *) echo "Use preview or signed" >&2; exit 1 ;;
 esac
+cargo test --release --locked
+(cd .. && cargo build --locked --release --manifest-path ../SiftMesh/Cargo.toml --bin siftmesh-node --bin siftmesh-library)
 bash macos.sh release
 app="$SIDEB_STAGE/SideB.app"
 python3 ../tests/local_core.py "$app"

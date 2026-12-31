@@ -88,7 +88,13 @@ shutil.copy(sys.executable, runtime / "bin/python")
 shutil.copytree(prefix / "lib" / version, runtime / "lib" / version, dirs_exist_ok=True,
                 ignore=shutil.ignore_patterns("site-packages", "__pycache__", "test", "idlelib", "ensurepip"))
 for lib in (prefix / "lib").glob("libpython*.dylib"):
-    shutil.copy(lib, runtime / "lib" / lib.name)
+    target = runtime / "lib" / lib.name
+    shutil.copy(lib, target)
+    run("install_name_tool", "-id", "@loader_path/" + lib.name, target)
+    if not identity:
+        sign(target)
+for config in (runtime / "lib" / version).glob("_sysconfigdata_*.py"):
+    config.write_text(config.read_text().replace(str(prefix), "/usr/local"))
 site = Path(sys.prefix) / "lib" / version / "site-packages"
 for package in site.glob("numpy*"):
     shutil.copytree(package, runtime / "lib" / version / "site-packages" / package.name,
@@ -109,3 +115,7 @@ minimum = re.findall(r"^\s*minos ([\d.]+)", loads, re.MULTILINE)
 minimum.append(info["LSMinimumSystemVersion"])
 info["LSMinimumSystemVersion"] = max(minimum, key=lambda v: tuple(map(int, v.split("."))))
 plist.write_bytes(plistlib.dumps(info))
+if identity:
+    for path in objects:
+        if os.fsencode(Path.home()) + b"/" in path.read_bytes():
+            raise ValueError(f"Local home path in {path.name}")
