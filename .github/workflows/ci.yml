@@ -1,5 +1,9 @@
 name: SideB
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    tags-ignore: ['desktop-v*', desktop-updates]
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -147,12 +151,14 @@ jobs:
           uv venv --managed-python --python 3.11 .venv-index
           uv pip install --python .venv-index/bin/python numpy==2.4.6
           cargo build --release --locked --manifest-path ../SiftMesh/Cargo.toml --bin siftmesh-node --bin siftmesh-library
-          (cd desktop && cargo test --locked)
-          bash desktop/macos.sh
-          python3 tests/local_core.py
-          ditto -c -k --keepParent desktop/target/SideB.app "$GITHUB_WORKSPACE/sideb-macos.zip"
+          (cd desktop && cargo fmt --check && cargo test --locked)
+          bash desktop/dist-macos.sh preview
+          cd desktop/target/dist/*-local
+          shasum -a 256 -c ./*.sha256
+          ditto -x -k ./*.zip "$RUNNER_TEMP/preview"
+          codesign --verify --deep --strict "$RUNNER_TEMP/preview/SideB.app"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: macos-adhoc
-          path: sideb-macos.zip
+          path: SideB/desktop/target/dist/*-local/
           if-no-files-found: error

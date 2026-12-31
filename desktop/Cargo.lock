@@ -6183,10 +6183,12 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "sideb-desktop"
-version = "0.7.2"
+version = "0.7.3"
 dependencies = [
  "gpui-kit",
  "image",
+ "objc2 0.6.5",
+ "objc2-foundation 0.3.2",
  "rand 0.9.5",
  "reqwest",
  "security-framework",

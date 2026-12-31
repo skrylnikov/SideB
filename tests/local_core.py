@@ -2,13 +2,15 @@
 import json
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-contents = Path(__file__).resolve().parents[1] / "desktop/target/SideB.app/Contents"
+app = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "desktop/target/SideB.app"
+contents = app / "Contents"
 bin_dir = contents / "MacOS"
 resources = contents / "Resources"
 assert not (resources / "web").exists()

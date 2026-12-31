@@ -2,10 +2,12 @@
 
 [package]
 name = "sideb-desktop"
-version = "0.7.2"
+version = "0.7.3"
 edition = "2024"
 
 [dependencies]
+objc2 = "0.6"
+objc2-foundation = "0.3"
 time = "0.3"
 sideb-recommendations = {path = "../crates/recommendations"}
 gpui-kit = "=1.1.0"

@@ -11,6 +11,7 @@ mod shortcuts;
 mod smoke;
 mod sound;
 mod storage;
+mod updates;
 mod vinyl;
 use api::Session;
 use gpui_kit::{
@@ -518,7 +519,7 @@ impl Render for Desktop {
             .child(self.deck(false, cx))
     }
 }
-gpui_kit::actions!(sideb, [Quit, OpenSettings]);
+gpui_kit::actions!(sideb, [Quit, OpenSettings, CheckUpdates]);
 fn main() {
     gpui_kit::application()
         .with_assets(icons::AppAssets)
@@ -537,11 +538,17 @@ fn main() {
                 KeyBinding::new("cmd-q", Quit, None),
                 KeyBinding::new("cmd-,", OpenSettings, None),
             ]);
-            cx.set_menus([Menu::new("SideB").items([
+            let mut items = Vec::new();
+            if let Some(updater) = updates::start() {
+                items.push(MenuItem::action("Проверить обновления…", CheckUpdates));
+                cx.on_action(move |_: &CheckUpdates, _| updates::check(&updater));
+            }
+            items.extend([
                 MenuItem::action("Настройки…", OpenSettings),
                 MenuItem::separator(),
                 MenuItem::action("Завершить SideB", Quit),
-            ])]);
+            ]);
+            cx.set_menus([Menu::new("SideB").items(items)]);
             cx.on_action(|_: &Quit, cx| cx.quit());
             cx.on_window_closed(|cx, _| {
                 if cx.windows().is_empty() {

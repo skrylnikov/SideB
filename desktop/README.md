@@ -1,4 +1,10 @@
-# SideB Desktop 0.7.2
+# SideB Desktop
+
+## Установка и обновления
+
+В [GitHub Releases](https://github.com/skrylnikov/SideB/releases) выберите выпуск **SideB Desktop** с тегом `desktop-v…`. Сверьте версию macOS в описании. Скачайте DMG для Apple Silicon, откройте его и перетащите SideB в «Программы». При переходе с локальной сборки закройте её и один раз замените приложение вручную.
+
+Стабильная версия автоматически проверяет обновления через Sparkle и спрашивает перед установкой. Для ручной проверки откройте **SideB → Проверить обновления…**. В локальных сборках и артефактах CI этот пункт скрыт. ZIP нужен для обновления, а служебный релиз `desktop-updates` содержит только подписанную ленту.
 
 ## Выбор библиотеки
 
@@ -113,14 +119,14 @@ SideB передаёт название, исполнителя, альбом и
 
 ## Сборка
 
-Поддерживается Apple Silicon с macOS 14 или новее. Нужны Xcode и rustup с Rust 1.101.0. Каталог desktop содержит отдельный Cargo workspace. Для упаковки нужны FFmpeg с ffprobe, утилиты JPEG XL (cjxl, djxl и jxlinfo), `fpcalc` из PATH или `data/bin/fpcalc`, готовые `siftmesh-node` и `siftmesh-library` в соседнем `SiftMesh/target/release` и `.venv-index` на переносимом python-build-standalone с NumPy. Из корня репозитория выполните
+Клиент рассчитан на Apple Silicon с macOS 14+. Упаковщик поднимает минимальную версию до требований встроенных библиотек и утилит. Нужны Xcode и rustup с Rust 1.101.0. Каталог desktop содержит отдельный Cargo workspace. Для упаковки нужны FFmpeg с ffprobe, утилиты JPEG XL (cjxl, djxl и jxlinfo), `fpcalc` из PATH или `data/bin/fpcalc`, готовые `siftmesh-node` и `siftmesh-library` в соседнем `SiftMesh/target/release` и `.venv-index` на переносимом python-build-standalone с NumPy. Из корня репозитория выполните
 
 ```sh
 bash desktop/macos.sh
 open desktop/target/SideB.app
 ```
 
-Первая сборка использует ios/build-opus.sh для получения проверенных архивов Xiph, если библиотеки ещё не собраны. Скрипт собирает отладочную версию с локальной подписью ad hoc. Для распространения нужна отдельная подпись Developer ID и нотариализация.
+Первая сборка использует ios/build-opus.sh для получения проверенных архивов Xiph, если библиотеки ещё не собраны. Скрипт собирает отладочную версию с локальной подписью ad hoc. Для распространения используйте [инструкцию по выпуску](../docs/build.md#выпуск-sideb-desktop).
 
 ## Проверка
 
