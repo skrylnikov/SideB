@@ -1,6 +1,7 @@
 name: SideB
 on:
   push:
+    branches: ['**']
     tags-ignore: ['desktop-v*', desktop-updates]
   pull_request:
   workflow_dispatch:
